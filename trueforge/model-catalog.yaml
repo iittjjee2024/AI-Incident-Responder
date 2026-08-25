@@ -1,0 +1,23 @@
+providers:
+  - type: openai
+    models:
+      - model_id: "google/gemma-4-31b-it:free"
+        name: gemma-4-31b-it-free
+        properties:
+          context_length: 131072
+          max_output_tokens: 8192
+      - model_id: "meta-llama/llama-3.1-8b-instruct:free"
+        name: llama-3.1-8b-free
+        properties:
+          context_length: 131072
+          max_output_tokens: 4096
+      - model_id: "qwen/qwen3-8b:free"
+        name: qwen3-8b-free
+        properties:
+          context_length: 131072
+          max_output_tokens: 4096
+      - model_id: "mistralai/mistral-small-3.1-24b-instruct:free"
+        name: mistral-small-3.1-free
+        properties:
+          context_length: 131072
+          max_output_tokens: 4096

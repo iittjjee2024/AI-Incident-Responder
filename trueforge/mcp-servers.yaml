@@ -1,0 +1,37 @@
+monitoring:
+  name: monitoring
+  description: "Query service metrics, error rates, deployment history, and execute remediations"
+  transport: stdio
+  command: npx
+  args:
+    - tsx
+    - packages/monitoring-mcp/src/index.ts
+  annotations:
+    tools:
+      get_service_health:
+        readOnlyHint: true
+      get_service_metrics:
+        readOnlyHint: true
+      get_recent_deploys:
+        readOnlyHint: true
+      rollback_deploy:
+        destructiveHint: true
+      restart_service:
+        destructiveHint: true
+
+logs:
+  name: logs
+  description: "Search and analyze application logs, trace errors, and get error summaries"
+  transport: stdio
+  command: npx
+  args:
+    - tsx
+    - packages/logs-mcp/src/index.ts
+  annotations:
+    tools:
+      search_logs:
+        readOnlyHint: true
+      get_log_context:
+        readOnlyHint: true
+      get_error_summary:
+        readOnlyHint: true

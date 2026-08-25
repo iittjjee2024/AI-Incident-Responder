@@ -1,0 +1,40 @@
+version: "3.9"
+
+services:
+  trueforge:
+    image: truefoundry/trueforge:latest
+    ports:
+      - "4000:4000"
+    environment:
+      - TRUEFORGE_MODE=local
+    volumes:
+      - trueforge-data:/data
+    restart: unless-stopped
+
+  agent:
+    build:
+      context: .
+      dockerfile: packages/agent/Dockerfile
+    ports:
+      - "3001:3001"
+    environment:
+      - AGENT_PORT=3001
+      - LLM_API_KEY=${LLM_API_KEY}
+      - LLM_PROVIDER=${LLM_PROVIDER:-openai}
+      - LLM_MODEL=${LLM_MODEL:-gpt-4o}
+    depends_on:
+      - trueforge
+    restart: unless-stopped
+
+  ui:
+    build:
+      context: .
+      dockerfile: packages/ui/Dockerfile
+    ports:
+      - "3000:80"
+    depends_on:
+      - agent
+    restart: unless-stopped
+
+volumes:
+  trueforge-data:

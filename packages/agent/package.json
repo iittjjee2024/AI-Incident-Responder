@@ -1,0 +1,31 @@
+{
+  "name": "@incident-responder/agent",
+  "version": "1.0.0",
+  "description": "Incident Responder Agent - orchestrates investigation and remediation via TrueForge",
+  "main": "./dist/index.js",
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsx watch src/index.ts",
+    "start": "node dist/index.js",
+    "register": "tsx src/register-agent.ts"
+  },
+  "dependencies": {
+    "express": "^4.19.0",
+    "ws": "^8.17.0",
+    "dotenv": "^16.4.0",
+    "uuid": "^10.0.0",
+    "zod": "^3.23.0",
+    "yaml": "^2.4.0"
+  },
+  "optionalDependencies": {
+    "truefoundry-gateway-sdk": "^1.0.0"
+  },
+  "devDependencies": {
+    "tsx": "^4.16.0",
+    "@types/node": "^20.14.0",
+    "@types/express": "^4.17.21",
+    "@types/ws": "^8.5.10",
+    "@types/uuid": "^10.0.0"
+  }
+}

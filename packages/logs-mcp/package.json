@@ -1,0 +1,20 @@
+{
+  "name": "@incident-responder/logs-mcp",
+  "version": "1.0.0",
+  "description": "Mock log aggregation MCP server - simulates searchable application logs",
+  "main": "./dist/index.js",
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsx watch src/index.ts",
+    "start": "node dist/index.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.0",
+    "zod": "^3.23.0"
+  },
+  "devDependencies": {
+    "tsx": "^4.16.0",
+    "@types/node": "^20.14.0"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "name": "incident-responder-agent",
+  "version": "1.0.0",
+  "description": "AI Incident Responder & Auto-Remediation Agent powered by TrueForge",
+  "private": true,
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "concurrently \"npm run dev:monitoring-mcp\" \"npm run dev:logs-mcp\" \"npm run dev:agent\" \"npm run dev:ui\"",
+    "dev:monitoring-mcp": "npm run dev --workspace=packages/monitoring-mcp",
+    "dev:logs-mcp": "npm run dev --workspace=packages/logs-mcp",
+    "dev:agent": "npm run dev --workspace=packages/agent",
+    "dev:ui": "npm run dev --workspace=packages/ui",
+    "build": "npm run build --workspaces",
+    "lint": "eslint . --ext .ts,.tsx",
+    "format": "prettier --write \"packages/**/*.{ts,tsx,json}\""
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2",
+    "eslint": "^8.57.0",
+    "prettier": "^3.3.0",
+    "typescript": "^5.5.0",
+    "@typescript-eslint/eslint-plugin": "^7.0.0",
+    "@typescript-eslint/parser": "^7.0.0"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
