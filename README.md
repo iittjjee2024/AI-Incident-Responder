@@ -31,7 +31,7 @@ When a production alert fires, the agent:
 ### 1. Clone and Install
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/incident-responder-agent.git
+git clone https://github.com/iittjjee2024/incident-responder-agent.git
 cd incident-responder-agent
 npm install
 ```
