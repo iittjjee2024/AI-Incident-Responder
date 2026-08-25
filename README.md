@@ -4,6 +4,8 @@ An autonomous AI agent that investigates production incidents, diagnoses root ca
 
 Built for the [TrueForge Agent Harness Hackathon](https://www.wemakedevs.org/hackathons/trueforge) (Aug 24–30, 2026)
 
+---
+
 ## What It Does
 
 When a production alert fires, the agent:
@@ -16,9 +18,134 @@ When a production alert fires, the agent:
 6. Executes the rollback only after explicit approval
 7. Verifies recovery by re-checking metrics
 
+---
+
 ## Architecture
 
-![AI Incident Responder Architecture](docs/images/architecture.svg)
+```
+┌─────────────────────────────────────────────────────────────┐
+│                      TrueForge Harness                       │
+│         (Agent Loop, Sandbox, Approvals, Sessions)           │
+└──────┬──────────────┬───────────────┬───────────────┬───────┘
+       │              │               │               │
+       ▼              ▼               ▼               ▼
+┌────────────┐ ┌────────────┐ ┌────────────┐ ┌────────────┐
+│ Monitoring │ │    Logs    │ │  Sandbox   │ │ MCP Server │
+│ (analysis  │ │ (audit &   │ │ (safe      │ │ (tool      │
+│  & metrics)│ │  forensics)│ │  scripts)  │ │  integr.)  │
+└─────┬──────┘ └─────┬──────┘ └────────────┘ └────────────┘
+      │               │
+      └───────┬───────┘
+              ▼
+   ┌─────────────────────┐
+   │   Agent Backend     │
+   │   (Express + WS)    │
+   └──────────┬──────────┘
+              │ WebSocket
+              ▼
+   ┌─────────────────────┐
+   │    UI Dashboard     │
+   │  (React + Vite)     │
+   └─────────────────────┘
+```
+
+---
+
+## Project Structure
+
+```
+AI-Incident-Responder/
+│
+├── trueforge/
+│   ├── agent.yaml                  TrueForge agent manifest
+│   ├── mcp-servers.yaml            MCP server definitions
+│   └── model-catalog.yaml          Model provider catalog
+│
+├── packages/
+│   ├── shared/
+│   │   └── src/
+│   │       ├── types.ts            Shared TypeScript interfaces
+│   │       ├── constants.ts        Service names, config values
+│   │       └── index.ts            Package exports
+│   │
+│   ├── monitoring-mcp/
+│   │   └── src/
+│   │       ├── index.ts            MCP server entry point (8 tools)
+│   │       ├── sandbox-tools.ts    Correlation & capacity analysis
+│   │       └── data/
+│   │           └── metrics.ts      Simulated metrics & deploy data
+│   │
+│   ├── logs-mcp/
+│   │   └── src/
+│   │       ├── index.ts            MCP server entry point (3 tools)
+│   │       └── data/
+│   │           └── logs.ts         Simulated log entries
+│   │
+│   ├── agent/
+│   │   └── src/
+│   │       ├── index.ts            Express + WebSocket server
+│   │       ├── trueforge-client.ts TrueForge SDK wrapper
+│   │       ├── trueforge-bridge.ts Event translator (harness → timeline)
+│   │       ├── notifications.ts    Slack webhook notifications
+│   │       └── register-agent.ts   Agent manifest validator
+│   │
+│   └── ui/
+│       ├── src/
+│       │   ├── App.tsx             Main app with WebSocket state
+│       │   ├── types.ts            UI type definitions
+│       │   └── components/
+│       │       ├── Header.tsx      Nav bar + connection status
+│       │       ├── IncidentPanel.tsx Incident details card
+│       │       ├── Timeline.tsx    Live investigation timeline
+│       │       ├── ApprovalPanel.tsx Approve/deny gate UI
+│       │       ├── MetricsChart.tsx SVG sparkline charts
+│       │       ├── StatusBar.tsx   Footer status bar
+│       │       └── EmptyState.tsx  Landing state
+│       ├── index.html
+│       ├── vite.config.ts
+│       └── tailwind.config.js
+│
+├── scripts/
+│   └── setup-local.ps1            Local dev setup script
+│
+├── docker-compose.yml              Full stack Docker setup
+├── package.json                    Monorepo workspace config
+├── tsconfig.base.json              Shared TypeScript config
+├── .env.example                    Environment template
+├── .gitignore
+└── README.md
+```
+
+---
+
+## Investigation Timeline (20 steps)
+
+```
+Step  Type            Title                                         Tool Used
+────  ──────────────  ────────────────────────────────────────────  ──────────────────────────────────
+ 1    info            Incident Detected                             —
+ 2    investigation   Querying Service Health                       monitoring.get_service_health
+ 3    investigation   Service Health Results                        monitoring.get_service_health
+ 4    info            Spawning Sub-Agents                           —
+ 5    investigation   [Metrics Agent] Fetching Payment Metrics      monitoring.get_service_metrics
+ 6    investigation   [Logs Agent] Searching Error Logs             logs.search_logs
+ 7    investigation   [Metrics Agent] Metrics Analysis              monitoring.get_service_metrics
+ 8    investigation   [Metrics Agent] Checking Recent Deployments   monitoring.get_recent_deploys
+ 9    investigation   [Metrics Agent] Deploy Correlation Found      monitoring.get_recent_deploys
+10    investigation   [Logs Agent] Log Analysis Complete            logs.search_logs
+11    info            Sub-Agents Complete                           —
+12    investigation   Running Correlation Analysis (Sandbox)        monitoring.run_correlation_analysis
+13    investigation   Sandbox Analysis Result                       monitoring.run_correlation_analysis
+14    diagnosis       Root Cause Identified                         —
+15    proposal        Remediation Proposed: Rollback Deploy         —
+16    approval        Rollback Approved ← HUMAN APPROVAL GATE      —
+17    action          Executing Rollback                            monitoring.rollback_deploy
+18    action          Rollback Complete                             monitoring.rollback_deploy
+19    verification    Verifying Recovery                            monitoring.get_service_metrics
+20    verification    Incident Resolved                             monitoring.get_service_metrics
+```
+
+---
 
 ## Run Locally
 
@@ -31,8 +158,8 @@ When a production alert fires, the agent:
 ### 1. Clone and Install
 
 ```bash
-git clone https://github.com/iittjjee2024/incident-responder-agent.git
-cd incident-responder-agent
+git clone https://github.com/iittjjee2024/AI-Incident-Responder.git
+cd AI-Incident-Responder
 npm install
 ```
 
@@ -74,31 +201,21 @@ Open http://localhost:3000 and click **Simulate Alert**.
 
 Watch the agent investigate, diagnose, and pause for your approval before rolling back.
 
+---
+
 ## Run Without TrueForge (Simulation Mode)
 
 The project works fully without TrueForge for demo purposes:
 
-  bash
+```bash
 npm install
 npm run dev:agent
 npm run dev:ui
+```
 
 Open http://localhost:3000 and click **Simulate Alert**. The simulation mode runs the same 20-step investigation flow with sub-agents, sandbox analysis, and approval gates.
 
-## Project Structure
-
-├── trueforge/
-│   ├── agent.yaml              TrueForge agent manifest
-│   ├── mcp-servers.yaml        MCP server definitions
-│   └── model-catalog.yaml      Model provider catalog
-├── packages/
-│   ├── shared/                 Shared TypeScript types
-│   ├── monitoring-mcp/         Mock monitoring MCP server
-│   ├── logs-mcp/               Mock log aggregation MCP server
-│   ├── agent/                  Agent backend (Express + WebSocket)
-│   └── ui/                     React dashboard (Vite + Tailwind)
-├── docker-compose.yml
-└── README.md
+---
 
 ## TrueForge Features Used
 
@@ -110,6 +227,8 @@ Open http://localhost:3000 and click **Simulate Alert**. The simulation mode run
 | Sub-agents | Parallel Metrics Agent + Logs Agent for faster diagnosis |
 | Session Persistence | Investigation state survives disconnects |
 | Context Compaction | Long investigations stay within context limits |
+
+---
 
 ## MCP Tools
 
@@ -134,6 +253,8 @@ Open http://localhost:3000 and click **Simulate Alert**. The simulation mode run
 | get_log_context | Get full trace context | No |
 | get_error_summary | Error patterns by service | No |
 
+---
+
 ## Demo Scenario
 
 The mock data simulates a real incident:
@@ -145,29 +266,7 @@ The mock data simulates a real incident:
 5. Agent correlates the deploy with the spike and recommends rollback
 6. Operator approves, agent rolls back, error rate recovers
 
-## Investigation Timeline (20 steps)
-
-[info]          Incident Detected
-[investigation] Querying Service Health
-[investigation] Service Health Results
-[info]          Spawning Sub-Agents
-[investigation] [Metrics Agent] Fetching Payment Gateway Metrics
-[investigation] [Logs Agent] Searching Error Logs
-[investigation] [Metrics Agent] Metrics Analysis
-[investigation] [Metrics Agent] Checking Recent Deployments
-[investigation] [Metrics Agent] Deploy Correlation Found
-[investigation] [Logs Agent] Log Analysis Complete
-[info]          Sub-Agents Complete
-[investigation] Running Correlation Analysis (Sandbox)
-[investigation] Sandbox Analysis Result
-[diagnosis]     Root Cause Identified
-[proposal]      Remediation Proposed: Rollback Deploy
-[approval]      Rollback Approved              <- human approval gate
-[action]        Executing Rollback
-[action]        Rollback Complete
-[verification]  Verifying Recovery
-[verification]  Incident Resolved
-```
+---
 
 ## License
 
