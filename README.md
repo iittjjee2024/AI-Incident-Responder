@@ -18,30 +18,7 @@ When a production alert fires, the agent:
 
 ## Architecture
 
-┌──────────────────────────────────────────────┐
-│                TrueForge Harness              │
-│  (agent loop, sandbox, approvals, sessions)  │
-└────────────────────┬─────────────────────────┘
-                     │
-        ┌────────────┼────────────┐
-        │            │            │
-   ┌────▼────┐ ┌────▼────┐ ┌────▼────┐
-   │Monitoring│ │  Logs   │ │ Sandbox │
-   │MCP Server│ │MCP Server│ │(analysis│
-   │          │ │         │ │ scripts)│
-   └──────────┘ └─────────┘ └─────────┘
-        │            │
-        └─────┬──────┘
-              │
-     ┌────────▼────────┐
-     │  Agent Backend   │
-     │  (Express + WS)  │
-     └────────┬────────┘
-              │ WebSocket
-     ┌────────▼────────┐
-     │   UI Dashboard   │
-     │  (React + Vite)  │
-     └─────────────────┘
+![AI Incident Responder Architecture](docs/images/architecture.svg)
 
 ## Run Locally
 
