@@ -1,4 +1,4 @@
-import { AlertTriangle, Clock, Server, GitBranch } from "lucide-react";
+import { AlertTriangle, Clock, Server, Hash } from "lucide-react";
 import type { Incident, AgentSession } from "../types";
 
 interface IncidentPanelProps {
@@ -6,56 +6,48 @@ interface IncidentPanelProps {
   session?: AgentSession;
 }
 
-const severityColors = {
-  critical: "bg-red-500/10 text-red-400 border-red-500/30",
-  high: "bg-orange-500/10 text-orange-400 border-orange-500/30",
-  medium: "bg-yellow-500/10 text-yellow-400 border-yellow-500/30",
-  low: "bg-blue-500/10 text-blue-400 border-blue-500/30",
+const severityConfig = {
+  critical: { color: "text-red-400", bg: "bg-red-500/10", border: "border-red-500/20", glow: "glow-red" },
+  high: { color: "text-orange-400", bg: "bg-orange-500/10", border: "border-orange-500/20", glow: "glow-red" },
+  medium: { color: "text-yellow-400", bg: "bg-yellow-500/10", border: "border-yellow-500/20", glow: "glow-yellow" },
+  low: { color: "text-blue-400", bg: "bg-blue-500/10", border: "border-blue-500/20", glow: "glow-blue" },
 };
 
-const statusColors: Record<string, string> = {
-  detected: "bg-red-500/10 text-red-400",
-  investigating: "bg-blue-500/10 text-blue-400",
-  diagnosed: "bg-purple-500/10 text-purple-400",
-  awaiting_approval: "bg-yellow-500/10 text-yellow-400",
-  remediating: "bg-orange-500/10 text-orange-400",
-  resolved: "bg-green-500/10 text-green-400",
-  escalated: "bg-gray-500/10 text-gray-400",
-};
-
-const statusLabels: Record<string, string> = {
-  detected: "Detected",
-  investigating: "Investigating",
-  diagnosed: "Diagnosed",
-  awaiting_approval: "Awaiting Approval",
-  remediating: "Remediating",
-  resolved: "Resolved",
-  escalated: "Escalated",
+const statusConfig: Record<string, { label: string; color: string; bg: string; pulse: boolean }> = {
+  detected: { label: "DETECTED", color: "text-red-400", bg: "bg-red-500/10", pulse: true },
+  investigating: { label: "INVESTIGATING", color: "text-blue-400", bg: "bg-blue-500/10", pulse: true },
+  diagnosed: { label: "DIAGNOSED", color: "text-purple-400", bg: "bg-purple-500/10", pulse: false },
+  awaiting_approval: { label: "AWAITING APPROVAL", color: "text-yellow-400", bg: "bg-yellow-500/10", pulse: true },
+  remediating: { label: "REMEDIATING", color: "text-orange-400", bg: "bg-orange-500/10", pulse: true },
+  resolved: { label: "RESOLVED", color: "text-green-400", bg: "bg-green-500/10", pulse: false },
+  escalated: { label: "ESCALATED", color: "text-gray-400", bg: "bg-gray-500/10", pulse: false },
 };
 
 export function IncidentPanel({ incident, session }: IncidentPanelProps) {
+  const severity = severityConfig[incident.severity];
+  const status = statusConfig[incident.status] || statusConfig.detected;
   const elapsed = getElapsed(incident.detectedAt);
 
   return (
-    <div className="glass-card p-5 space-y-4">
+    <div className={`glass-card p-5 space-y-4 ${severity.glow}`}>
       <div className="flex items-start justify-between">
         <div className="flex items-center gap-2">
-          <AlertTriangle className="w-4 h-4 text-accent-orange" />
-          <span className="text-xs text-gray-400 font-mono">{incident.id}</span>
+          <Hash className="w-3.5 h-3.5 text-gray-500" />
+          <span className="text-xs text-gray-500 font-mono">{incident.id}</span>
         </div>
-        <span className={`status-badge ${severityColors[incident.severity]}`}>
+        <span className={`status-badge ${severity.bg} ${severity.color} ${severity.border} border`}>
           {incident.severity.toUpperCase()}
         </span>
       </div>
 
-      <h2 className="text-white font-semibold text-lg leading-tight">{incident.title}</h2>
+      <h2 className="text-white font-bold text-lg leading-tight">{incident.title}</h2>
 
-      <div className="flex items-center gap-3">
-        <span className={`status-badge ${statusColors[incident.status]}`}>
-          {incident.status === "investigating" && (
-            <span className="w-1.5 h-1.5 rounded-full bg-current animate-pulse" />
+      <div className="flex items-center gap-3 flex-wrap">
+        <span className={`status-badge ${status.bg} ${status.color}`}>
+          {status.pulse && (
+            <span className="w-1.5 h-1.5 rounded-full bg-current animate-pulse-slow" />
           )}
-          {statusLabels[incident.status]}
+          {status.label}
         </span>
         <span className="text-xs text-gray-500 flex items-center gap-1">
           <Clock className="w-3 h-3" />
@@ -63,33 +55,26 @@ export function IncidentPanel({ incident, session }: IncidentPanelProps) {
         </span>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 pt-2 border-t border-surface-3">
+      <div className="flex items-center gap-4 pt-3 border-t border-white/5">
         <div className="flex items-center gap-2">
           <Server className="w-3.5 h-3.5 text-gray-500" />
-          <span className="text-sm text-gray-300">{incident.service}</span>
+          <span className="text-sm text-gray-300 font-medium">{incident.service}</span>
         </div>
         {session && (
-          <div className="flex items-center gap-2">
-            <GitBranch className="w-3.5 h-3.5 text-gray-500" />
-            <span className="text-sm text-gray-300 font-mono text-xs">{session.id}</span>
-          </div>
+          <span className="text-xs text-gray-500 font-mono">{session.id}</span>
         )}
       </div>
 
       {incident.rootCause && (
-        <div className="pt-3 border-t border-surface-3">
-          <h3 className="text-xs font-medium text-gray-400 uppercase tracking-wider mb-2">
-            Root Cause
-          </h3>
+        <div className="pt-3 border-t border-white/5">
+          <h3 className="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-1.5">Root Cause</h3>
           <p className="text-sm text-gray-300 leading-relaxed">{incident.rootCause}</p>
         </div>
       )}
 
       {incident.summary && (
-        <div className="pt-3 border-t border-surface-3">
-          <h3 className="text-xs font-medium text-gray-400 uppercase tracking-wider mb-2">
-            Resolution Summary
-          </h3>
+        <div className="pt-3 border-t border-white/5 bg-green-500/5 -mx-5 -mb-5 px-5 pb-5 rounded-b-2xl">
+          <h3 className="text-[10px] font-bold text-green-500 uppercase tracking-widest mb-1.5 pt-3">Resolution</h3>
           <p className="text-sm text-gray-300 leading-relaxed">{incident.summary}</p>
         </div>
       )}
@@ -100,8 +85,8 @@ export function IncidentPanel({ incident, session }: IncidentPanelProps) {
 function getElapsed(since: string): string {
   const ms = Date.now() - new Date(since).getTime();
   const seconds = Math.floor(ms / 1000);
-  if (seconds < 60) return `${seconds}s ago`;
+  if (seconds < 60) return `${seconds}s`;
   const minutes = Math.floor(seconds / 60);
-  if (minutes < 60) return `${minutes}m ago`;
-  return `${Math.floor(minutes / 60)}h ago`;
+  if (minutes < 60) return `${minutes}m ${seconds % 60}s`;
+  return `${Math.floor(minutes / 60)}h ${minutes % 60}m`;
 }
