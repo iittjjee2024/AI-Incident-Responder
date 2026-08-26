@@ -4,10 +4,11 @@ export default {
     extend: {
       colors: {
         surface: {
-          0: "#0a0a0f",
-          1: "#12121a",
-          2: "#1a1a26",
-          3: "#242432",
+          0: "#07070d",
+          1: "#0f0f18",
+          2: "#181824",
+          3: "#222233",
+          4: "#2d2d42",
         },
         accent: {
           red: "#ef4444",
@@ -16,10 +17,15 @@ export default {
           green: "#22c55e",
           blue: "#3b82f6",
           purple: "#a855f7",
+          cyan: "#06b6d4",
         },
+      },
+      fontFamily: {
+        mono: ["JetBrains Mono", "Fira Code", "monospace"],
       },
       animation: {
         "pulse-slow": "pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite",
+        "spin-slow": "spin 8s linear infinite",
       },
     },
   },
